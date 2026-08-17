@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🇮🇩 Tarik Tambang Matematika - SDN 1 Samudra Kulon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- PeerJS untuk multiplayer online beda perangkat -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        :root {
+            --primary-red: #DA251D;
+            --primary-white: #FFFFFF;
+            --gold: #FFD700;
+            --dark-blue: #1A2530;
+            --sky-blue: #E0F7FA;
+            --grass-green: #4CAF50;
+            --shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1A2530 0%, #2C3E50 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 520px;
+            height: 100vh;
+            max-height: 900px;
+            background: var(--sky-blue);
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding-bottom: 38px;
+        }
+
+        @media (min-width: 521px) {
+            .game-container {
+                border-radius: 24px;
+                border: 6px solid var(--gold);
+            }
+        }
+
+        /* Footer Branding Wajib */
+        .footer-branding {
+            width: 100%;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2C3E50;
+            background: #EAEAEA;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            border-top: 1px solid #D0D0D0;
+            letter-spacing: 0.5px;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 38px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+            background: linear-gradient(180deg, #FFF5F5 0%, #E0F7FA 100%);
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--primary-red);
+            text-align: center;
+            text-shadow: 1px 1px 0px var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .school-badge-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #1A2530;
+            background: var(--gold);
+            padding: 4px 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            text-align: center;
+            margin-bottom: 16px;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 14px;
+            border-radius: 20px;
+            border: 2px solid var(--primary-red);
+        }
+
+        .btn {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #9B1B15, var(--shadow);
+            transition: all 0.1s ease;
+            width: 100%;
+            max-width: 260px;
+            margin: 6px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #9B1B15, 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+            box-shadow: 0 5px 0 #0D47A1, var(--shadow);
+        }
+        .btn-yellow {
+            background: #FFC107;
+            color: #333;
+            box-shadow: 0 5px 0 #FFA000, var(--shadow);
+        }
+
+        .menu-logo {
+            font-size: 56px;
+            animation: bounce 1.5s infinite alternate;
+            margin-bottom: 6px;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            align-items: center;
+        }
+
+        .input-group {
+            width: 100%;
+            max-width: 280px;
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-red);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 2px solid var(--primary-red);
+            font-size: 14px;
+            font-weight: 600;
+            background: white;
+            outline: none;
+            text-align: center;
+        }
+
+        /* Game Screen */
+        #game-screen {
+            padding: 0;
+            justify-content: flex-start;
+            background: #FFF;
+        }
+
+        .top-hud {
+            background: var(--primary-red);
+            color: white;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 11px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        .arena {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(180deg, #81D4FA 0%, #E1F5FE 70%, #A5D6A7 70%, #66BB6A 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            border-bottom: 3px solid #388E3C;
+        }
+
+        .rope-container {
+            position: absolute;
+            bottom: 35px;
+            width: 100%;
+            height: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .rope {
+            width: 100%;
+            height: 8px;
+            background: #8D6E63;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .rope.pulling {
+            animation: ropePullAnim 0.3s ease infinite alternate;
+        }
+
+        @keyframes ropePullAnim {
+            0% { transform: scaleX(0.98) translateY(-1px); }
+            100% { transform: scaleX(1.02) translateY(1px); }
+        }
+
+        .flag-marker {
+            position: absolute;
+            left: 50%;
+            top: -24px;
+            transform: translateX(-50%);
+            font-size: 26px;
+            transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+            z-index: 4;
+        }
+
+        .limit-line-left, .limit-line-right {
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #D32F2F;
+            border: 2px dashed white;
+            z-index: 2;
+        }
+
+        .limit-line-left { left: 20%; }
+        .limit-line-right { right: 20%; }
+
+        .characters-stage {
+            position: absolute;
+            bottom: 8px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 15px;
+            z-index: 3;
+        }
+
+        .char-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 70px;
+        }
+
+        .char-avatar {
+            font-size: 32px;
+            background: white;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            border: 3px solid var(--gold);
+            transition: transform 0.2s ease;
+        }
+
+        #char-p1.pulling-anim .char-avatar {
+            animation: p1Pulling 0.3s ease infinite alternate;
+        }
+        #char-p2.pulling-anim .char-avatar {
+            animation: p2Pulling 0.3s ease infinite alternate;
+        }
+
+        @keyframes p1Pulling {
+            0% { transform: translateX(0) scale(1); }
+            100% { transform: translateX(-8px) scale(1.1) rotate(-10deg); }
+        }
+
+        @keyframes p2Pulling {
+            0% { transform: translateX(0) scale(1); }
+            100% { transform: translateX(8px) scale(1.1) rotate(10deg); }
+        }
+
+        .char-name {
+            font-size: 9px;
+            font-weight: 800;
+            background: rgba(255,255,255,0.9);
+            padding: 2px 4px;
+            border-radius: 4px;
+            margin-top: 2px;
+            max-width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            border: 1px solid #ccc;
+        }
+
+        /* Split Battle Arena */
+        .split-battle-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #ECEFF1;
+            gap: 3px;
+            border-top: 3px solid var(--gold);
+        }
+
+        .player-side-box {
+            background: #F8F9FA;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .player-side-box.p1-side {
+            border-right: 2px solid #CFD8DC;
+            background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 100%);
+        }
+
+        .player-side-box.p2-side {
+            background: linear-gradient(180deg, #E3F2FD 0%, #FFFFFF 100%);
+        }
+
+        .side-header {
+            font-size: 11px;
+            font-weight: 900;
+            text-align: center;
+            padding: 4px;
+            border-radius: 6px;
+            color: white;
+            margin-bottom: 6px;
+        }
+
+        .p1-side .side-header { background: #DA251D; }
+        .p2-side .side-header { background: #2196F3; }
+
+        .side-question-card {
+            background: white;
+            border-radius: 8px;
+            padding: 6px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            border: 2px solid #E0E0E0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .side-timer-bar-container {
+            width: 100%;
+            height: 3px;
+            background: #E0E0E0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .side-timer-bar {
+            width: 100%;
+            height: 100%;
+            background: var(--primary-red);
+            transition: width 1s linear;
+        }
+
+        .side-question-text {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--dark-blue);
+            margin: 2px 0 6px 0;
+        }
+
+        .side-answer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        .side-answer-btn {
+            background: white;
+            border: 2px solid #BDBDBD;
+            padding: 6px 2px;
+            font-size: 13px;
+            font-weight: 800;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 2px 0 #BDBDBD;
+            color: #333;
+            width: 100%;
+            min-height: 38px;
+        }
+
+        .side-answer-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #BDBDBD;
+        }
+
+        .side-answer-btn.correct {
+            background: #4CAF50 !important;
+            color: white !important;
+            border-color: #388E3C !important;
+        }
+
+        .side-answer-btn.wrong {
+            background: #F4433E !important;
+            color: white !important;
+            border-color: #D32F2F !important;
+        }
+
+        .side-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 2px 0 2px;
+            color: #555;
+        }
+
+        .winner-trophy {
+            font-size: 56px;
+            animation: bounce 1.5s infinite alternate;
+            margin-bottom: 6px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 14px;
+            padding: 14px;
+            width: 100%;
+            max-width: 300px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--gold);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .scrollable-content {
+            background: white;
+            border-radius: 14px;
+            padding: 14px;
+            width: 100%;
+            max-width: 340px;
+            max-height: 340px;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--primary-red);
+            margin-bottom: 12px;
+            text-align: left;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .scrollable-content h3 {
+            color: var(--primary-red);
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .scrollable-content ul {
+            padding-left: 16px;
+            margin-bottom: 10px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+
+        .leaderboard-item:nth-child(even) {
+            background: #F9F9F9;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid var(--primary-red);
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 15px;
+            z-index: 20;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .badge-81 {
+            background: var(--gold);
+            color: var(--dark-blue);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 11px;
+            display: inline-block;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <button class="sound-toggle" id="sound-btn" onclick="toggleSound()">🔊</button>
+
+    <!-- 1. MENU UTAMA -->
+    <div id="menu-screen" class="screen">
+        <div class="menu-logo">🇮🇩</div>
+        <h1>TARIK TAMBANG MATEMATIKA</h1>
+        <div class="school-badge-title">SDN 1 SAMUDRA KULON</div>
+        <div class="subtitle">Semarak HUT <span class="badge-81">KE-81</span> Kemerdekaan RI</div>
+        
+        <div class="menu-buttons">
+            <button class="btn" onclick="showScreen('online-menu-screen')">🌐 Main Online (Beda HP)</button>
+            <button class="btn btn-secondary" onclick="showScreen('setup-screen')">👥 Main 1 HP (Lokal)</button>
+            <button class="btn btn-yellow" onclick="showScreen('instructions-screen')">📖 Petunjuk</button>
+            <button class="btn btn-secondary" onclick="showScreen('leaderboard-screen')">🏆 Papan Skor</button>
+        </div>
+        <div style="margin-top: 10px; font-size: 10px; font-weight: 700; color: #555; text-align: center;">
+            "Semangat Belajar, Semangat Berjuang, Kemerdekaan!"
+        </div>
+    </div>
+
+    <!-- MENU ONLINE MULTIPLAYER -->
+    <div id="online-menu-screen" class="screen hidden">
+        <h1>MULTIPLAYER ONLINE</h1>
+        <div class="school-badge-title">SDN 1 SAMUDRA KULON</div>
+        <div class="subtitle">Main Beda Perangkat (Online)</div>
+
+        <div class="input-group">
+            <label>Nama Anda (Pemain)</label>
+            <input type="text" id="online-player-name" value="Pejuang" maxlength="12">
+        </div>
+
+        <button class="btn" onclick="hostOnlineGame()">Buat Room Baru (Host)</button>
+        <div style="margin: 8px 0; font-weight: bold; color: #555; font-size: 12px;">Atau Gabung Teman:</div>
+        <div class="input-group" style="margin-bottom: 8px;">
+            <input type="text" id="room-code-input" placeholder="Masukkan Kode Room" style="text-transform: uppercase;">
+        </div>
+        <button class="btn btn-secondary" onclick="joinOnlineGame()">Gabung Room</button>
+        <button class="btn btn-yellow" onclick="showScreen('menu-screen')" style="margin-top: 10px;">Kembali</button>
+    </div>
+
+    <!-- WAITING ROOM -->
+    <div id="waiting-screen" class="screen hidden">
+        <h1>MENUNGGU PEMAIN</h1>
+        <div class="school-badge-title">SDN 1 SAMUDRA KULON</div>
+        <div class="subtitle" id="waiting-status">Membuat room...</div>
+        
+        <div class="input-group" style="text-align:center;">
+            <label>KODE ROOM ANDA:</label>
+            <h2 id="display-room-code" style="color: var(--primary-red); font-size: 28px; background: white; padding: 10px; border-radius: 8px; border: 2px dashed var(--primary-red);">-----</h2>
+            <p style="font-size: 11px; margin-top: 6px; color: #666;">Bagikan kode ini ke perangkat lawan Anda.</p>
+        </div>
+
+        <button class="btn btn-yellow" onclick="showScreen('menu-screen')" style="margin-top: 20px;">Batal</button>
+    </div>
+
+    <!-- 2. SETUP LOKAL (Pemain ditambah/diatur sendiri) -->
+    <div id="setup-screen" class="screen hidden">
+        <h1>PENGATURAN PEMAIN</h1>
+        <div class="school-badge-title">SDN 1 SAMUDRA KULON</div>
+        <div class="subtitle">Masukkan Nama Pejuang Kemerdekaan</div>
+
+        <div class="input-group">
+            <label>Nama Pemain 1 (Kiri - Merah)</label>
+            <input type="text" id="p1-name-input" value="Budi" maxlength="12">
+        </div>
+
+        <div class="input-group">
+            <label>Nama Pemain 2 (Kanan - Putih)</label>
+            <input type="text" id="p2-name-input" value="Siti" maxlength="12">
+        </div>
+
+        <div class="input-group">
+            <label>Tingkat Kesulitan</label>
+            <select id="difficulty-select">
+                <option value="1">Level 1 - Mudah (SD Kelas 1-3)</option>
+                <option value="2" selected>Level 2 - Sedang (SD Kelas 4-5)</option>
+                <option value="3">Level 3 - Sulit (SD Kelas 6)</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="startLocalGame()">Mulai Tarik Tambang! 🇮🇩</button>
+        <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Kembali</button>
+    </div>
+
+    <!-- 3. GAME SCREEN -->
+    <div id="game-screen" class="screen hidden">
+        <div class="top-hud">
+            <span id="hud-p1-label">Budi (Skor: <b id="hud-p1-score">0</b>)</span>
+            <span id="hud-level-badge">Lv.2</span>
+            <span id="hud-p2-label">Siti (Skor: <b id="hud-p2-score">0</b>)</span>
+        </div>
+
+        <div class="arena">
+            <div class="limit-line-left"></div>
+            <div class="limit-line-right"></div>
+            
+            <div class="rope-container">
+                <div class="rope" id="rope-element">
+                    <div class="flag-marker" id="flag-marker">🚩</div>
+                </div>
+            </div>
+
+            <!-- Karakter dengan Animasi Menarik Tambang -->
+            <div class="characters-stage" id="characters-stage">
+                <div class="char-wrapper" id="char-p1">
+                    <div class="char-avatar">👦🏽</div>
+                    <div class="char-name" id="display-p1-name">Budi</div>
+                </div>
+                <div class="char-wrapper" id="char-p2">
+                    <div class="char-avatar">👧🏽</div>
+                    <div class="char-name" id="display-p2-name">Siti</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="split-battle-container">
+            <!-- SISI PEMAIN 1 -->
+            <div class="player-side-box p1-side" id="box-p1">
+                <div class="side-header" id="header-p1">PEMAIN 1: BUDI</div>
+                <div class="side-question-card">
+                    <div class="side-timer-bar-container">
+                        <div class="side-timer-bar" id="timer-bar-1"></div>
+                    </div>
+                    <div class="side-question-text" id="q-text-1">12 + 5 = ?</div>
+                    <div class="side-answer-grid" id="grid-1"></div>
+                </div>
+                <div class="side-stats">
+                    <span>Benar: <b id="c-1" style="color:#4CAF50">0</b></span>
+                    <span>Salah: <b id="w-1" style="color:#F4433E">0</b></span>
+                    <span>Waktu: <b id="t-1">10s</b></span>
+                </div>
+            </div>
+
+            <!-- SISI PEMAIN 2 -->
+            <div class="player-side-box p2-side" id="box-p2">
+                <div class="side-header" id="header-p2">PEMAIN 2: SITI</div>
+                <div class="side-question-card">
+                    <div class="side-timer-bar-container">
+                        <div class="side-timer-bar" id="timer-bar-2"></div>
+                    </div>
+                    <div class="side-question-text" id="q-text-2">8 × 3 = ?</div>
+                    <div class="side-answer-grid" id="grid-2"></div>
+                </div>
+                <div class="side-stats">
+                    <span>Benar: <b id="c-2" style="color:#4CAF50">0</b></span>
+                    <span>Salah: <b id="w-2" style="color:#F4433E">0</b></span>
+                    <span>Waktu: <b id="t-2">10s</b></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. RESULT -->
+    <div id="result-screen" class="screen hidden">
+        <div class="winner-trophy">🏆</div>
+        <h1 id="winner-title">PEMENANG: BUDI</h1>
+        <div class="subtitle">Semangat Juang 45 Yang Luar Biasa!</div>
+
+        <div class="result-card">
+            <div class="result-row">
+                <span>Skor P1 (<span id="res-p1-name">Budi</span>)</span>
+                <b id="res-p1-score" style="color: #DA251D;">0</b>
+            </div>
+            <div class="result-row">
+                <span>Skor P2 (<span id="res-p2-name">Siti</span>)</span>
+                <b id="res-p2-score" style="color: #2196F3;">0</b>
+            </div>
+            <div class="result-row">
+                <span>Total Soal Dijawab</span>
+                <b id="res-total">10</b>
+            </div>
+            <div class="result-row">
+                <span>Ketepatan Total</span>
+                <b id="res-score">80%</b>
+            </div>
+        </div>
+
+        <button class="btn" onclick="showScreen('menu-screen')">Menu Utama</button>
+    </div>
+
+    <!-- 5. INSTRUCTIONS -->
+    <div id="instructions-screen" class="screen hidden">
+        <h1>PETUNJUK PERMAINAN</h1>
+        <div class="school-badge-title">SDN 1 SAMUDRA KULON</div>
+
+        <div class="scrollable-content">
+            <h3>📜 Panduan Singkat</h3>
+            <ul>
+                <li>Atur dan tambahkan nama pemain sendiri melalui menu <b>Main 1 HP</b> atau <b>Main Online</b>.</li>
+                <li>Pada mode online, Host dan Tamu terhubung secara otomatis dengan soal dan papan yang tersinkronisasi di kedua perangkat.</li>
+                <li><b>Jawaban Benar:</b> Skor bertambah 10, karakter melakukan animasi menarik tali, dan bendera penanda bergerak mendekati pemain.</li>
+                <li><b>Jawaban Salah / Waktu Habis:</b> Skor tidak bertambah dan bendera penanda tetap di posisinya.</li>
+                <li><b>Penentuan Pemenang:</b> Pemenang adalah pejuang yang memperoleh **skor terbanyak** saat pertandingan selesai!</li>
+            </ul>
+            <h3>🇮🇩 Semarak HUT RI ke-81</h3>
+            <p>Rayakan kemerdekaan dengan mengasah kemampuan berhitung cepat secara sportif dan ceria di SDN 1 Samudra Kulon!</p>
+        </div>
+
+        <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Kembali</button>
+    </div>
+
+    <!-- 6. LEADERBOARD -->
+    <div id="leaderboard-screen" class="screen hidden">
+        <h1>PAPAN SKOR</h1>
+        <div class="school-badge-title">SDN 1 SAMUDRA KULON</div>
+
+        <div class="scrollable-content" id="leaderboard-list"></div>
+
+        <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Kembali</button>
+    </div>
+
+    <!-- Footer Identitas Wajib -->
+    <div class="footer-branding">nrsdk@ SYNERGY smart system</div>
+</div>
+
+<script>
+    let soundEnabled = true;
+    let isOnlineMode = false;
+    let peer = null;
+    let conn = null;
+    let myPlayerRole = 1; // 1 = Host, 2 = Guest
+    let roomPrefix = "sdnsamudrakulon_";
+
+    let gameConfig = {
+        p1Name: 'Budi',
+        p2Name: 'Siti',
+        difficulty: 2,
+        timeLimit: 10
+    };
+
+    let gameState = {
+        ropePosition: 50,
+        p1Score: 0,
+        p2Score: 0,
+        p1Correct: 0,
+        p1Wrong: 0,
+        p2Correct: 0,
+        p2Wrong: 0,
+        q1: null,
+        q2: null,
+        timer1: null,
+        timer2: null,
+        timeLeft1: 10,
+        timeLeft2: 10,
+        isGameOver: false
+    };
+
+    let audioCtx = null;
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playTone(freq, type, duration) {
+        if (!soundEnabled) return;
+        try {
+            initAudio();
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function playSound(type) {
+        if (!soundEnabled) return;
+        if (type === 'click') playTone(600, 'sine', 0.08);
+        else if (type === 'correct') {
+            playTone(523.25, 'triangle', 0.1);
+            setTimeout(() => playTone(659.25, 'triangle', 0.1), 100);
+        } else if (type === 'wrong') {
+            playTone(200, 'sawtooth', 0.15);
+        } else if (type === 'win') {
+            playTone(440, 'sine', 0.1);
+            setTimeout(() => playTone(554.37, 'sine', 0.1), 100);
+            setTimeout(() => playTone(659.25, 'sine', 0.1), 200);
+            setTimeout(() => playTone(880, 'sine', 0.4), 300);
+        }
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-btn').innerText = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function showScreen(screenId) {
+        playSound('click');
+        clearInterval(gameState.timer1);
+        clearInterval(gameState.timer2);
+        document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+        document.getElementById(screenId).classList.remove('hidden');
+        if (screenId === 'leaderboard-screen') loadLeaderboard();
+    }
+
+    // --- MULTIPLAYER ONLINE ---
+    function hostOnlineGame() {
+        isOnlineMode = true;
+        myPlayerRole = 1;
+        let myName = document.getElementById('online-player-name').value.trim() || 'Host';
+        gameConfig.p1Name = myName;
+
+        showScreen('waiting-screen');
+        document.getElementById('waiting-status').innerText = 'Membuat Room & Menunggu Lawan...';
+
+        if (peer) peer.destroy();
+        
+        let randomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
+        let customPeerId = roomPrefix + randomCode.toLowerCase();
+
+        peer = new Peer(customPeerId);
+
+        peer.on('open', (id) => {
+            document.getElementById('display-room-code').innerText = randomCode;
+        });
+
+        peer.on('error', (err) => {
+            alert('Gagal membuat room, coba lagi. Error: ' + err.type);
+            showScreen('online-menu-screen');
+        });
+
+        peer.on('connection', (connection) => {
+            conn = connection;
+            setupConnectionEvents();
+            conn.on('open', () => {
+                // Kirim config awal termasuk nama Host ke Guest
+                conn.send({ type: 'INIT_CONFIG', config: gameConfig });
+            });
+        });
+    }
+
+    function joinOnlineGame() {
+        let inputVal = document.getElementById('room-code-input').value.trim().toLowerCase();
+        let myName = document.getElementById('online-player-name').value.trim() || 'Tamu';
+        if (!inputVal) {
+            alert('Masukkan Kode Room terlebih dahulu!');
+            return;
+        }
+
+        isOnlineMode = true;
+        myPlayerRole = 2;
+        showScreen('waiting-screen');
+        document.getElementById('waiting-status').innerText = 'Menghubungkan ke Host...';
+        document.getElementById('display-room-code').innerText = inputVal.toUpperCase();
+
+        if (peer) peer.destroy();
+        peer = new Peer();
+
+        peer.on('open', (id) => {
+            let hostPeerId = roomPrefix + inputVal;
+            conn = peer.connect(hostPeerId);
+            setupConnectionEvents();
+            conn.on('open', () => {
+                // Kirim nama Tamu (P2) ke Host
+                conn.send({ type: 'JOIN_NAME', name: myName });
+            });
+        });
+
+        peer.on('error', (err) => {
+            alert('Room tidak ditemukan atau host belum siap. Periksa kembali kode Anda!');
+            showScreen('online-menu-screen');
+        });
+    }
+
+    function setupConnectionEvents() {
+        conn.on('data', (data) => {
+            if (data.type === 'INIT_CONFIG') {
+                gameConfig = data.config;
+                // Guest membalas dengan mengirim namanya kembali ke Host
+                let myName = document.getElementById('online-player-name').value.trim() || 'Tamu';
+                gameConfig.p2Name = myName;
+                conn.send({ type: 'UPDATE_CONFIG', config: gameConfig });
+                startLocalGame();
+            } else if (data.type === 'JOIN_NAME') {
+                gameConfig.p2Name = data.name;
+                // Host memulai game dan mengirim config lengkap ke Guest
+                conn.send({ type: 'START_GAME', config: gameConfig });
+                startLocalGame();
+            } else if (data.type === 'UPDATE_CONFIG') {
+                gameConfig = data.config;
+            } else if (data.type === 'START_GAME') {
+                gameConfig = data.config;
+                startLocalGame();
+            } else if (data.type === 'SYNC_QUESTION') {
+                // Menerima soal baru dari Host agar kedua perangkat memunculkan soal yang sama persis
+                if (myPlayerRole === 2) {
+                    gameState.q1 = data.q1;
+                    gameState.q2 = data.q2;
+                    displayIncomingQuestion(1, gameState.q1);
+                    displayIncomingQuestion(2, gameState.q2);
+                }
+            } else if (data.type === 'SYNC_STATE') {
+                gameState.ropePosition = data.ropePosition;
+                gameState.p1Score = data.p1Score;
+                gameState.p2Score = data.p2Score;
+                gameState.p1Correct = data.p1Correct;
+                gameState.p1Wrong = data.p1Wrong;
+                gameState.p2Correct = data.p2Correct;
+                gameState.p2Wrong = data.p2Wrong;
+                updateSyncUI();
+            } else if (data.type === 'SUBMIT_ACTION') {
+                triggerPullAnimation(data.playerNum, data.isCorrect);
+            } else if (data.type === 'GAME_OVER') {
+                endGameByScore();
+            }
+        });
+    }
+
+    function sendStateSync(actionPlayer = null, isCorrect = false) {
+        if (isOnlineMode && conn && conn.open) {
+            if (actionPlayer !== null) {
+                conn.send({
+                    type: 'SUBMIT_ACTION',
+                    playerNum: actionPlayer,
+                    isCorrect: isCorrect
+                });
+            }
+            conn.send({
+                type: 'SYNC_STATE',
+                ropePosition: gameState.ropePosition,
+                p1Score: gameState.p1Score,
+                p2Score: gameState.p2Score,
+                p1Correct: gameState.p1Correct,
+                p1Wrong: gameState.p1Wrong,
+                p2Correct: gameState.p2Correct,
+                p2Wrong: gameState.p2Wrong
+            });
+        }
+    }
+
+    function updateSyncUI() {
+        document.getElementById('hud-p1-score').innerText = gameState.p1Score;
+        document.getElementById('hud-p2-score').innerText = gameState.p2Score;
+        document.getElementById('c-1').innerText = gameState.p1Correct;
+        document.getElementById('w-1').innerText = gameState.p1Wrong;
+        document.getElementById('c-2').innerText = gameState.p2Correct;
+        document.getElementById('w-2').innerText = gameState.p2Wrong;
+        updateRopeVisual();
+        checkGameEnd();
+    }
+
+    // --- GAME LOGIC ---
+    function startLocalGame() {
+        playSound('click');
+        if (!isOnlineMode) {
+            gameConfig.p1Name = document.getElementById('p1-name-input').value.trim() || 'Budi';
+            gameConfig.p2Name = document.getElementById('p2-name-input').value.trim() || 'Siti';
+            gameConfig.difficulty = parseInt(document.getElementById('difficulty-select').value);
+        }
+
+        gameState = {
+            ropePosition: 50,
+            p1Score: 0,
+            p2Score: 0,
+            p1Correct: 0,
+            p1Wrong: 0,
+            p2Correct: 0,
+            p2Wrong: 0,
+            q1: null,
+            q2: null,
+            timer1: null,
+            timer2: null,
+            timeLeft1: gameConfig.timeLimit,
+            timeLeft2: gameConfig.timeLimit,
+            isGameOver: false
+        };
+
+        document.getElementById('display-p1-name').innerText = gameConfig.p1Name;
+        document.getElementById('display-p2-name').innerText = gameConfig.p2Name;
+        document.getElementById('hud-p1-label').innerHTML = `${gameConfig.p1Name} (Skor: <b id="hud-p1-score">0</b>)`;
+        document.getElementById('hud-p2-label').innerHTML = `${gameConfig.p2Name} (Skor: <b id="hud-p2-score">0</b>)`;
+        document.getElementById('header-p1').innerText = `P1: ${gameConfig.p1Name}`;
+        document.getElementById('header-p2').innerText = `P2: ${gameConfig.p2Name}`;
+        document.getElementById('hud-level-badge').innerText = `Lv.${gameConfig.difficulty}`;
+
+        showScreen('game-screen');
+        
+        // Host yang mengatur pembuatan soal dan menyinkronkan ke Guest
+        if (!isOnlineMode || myPlayerRole === 1) {
+            initPlayerRound(1);
+            initPlayerRound(2);
+        }
+    }
+
+    function generateQuestion() {
+        let ops = ['+', '-'];
+        if (gameConfig.difficulty >= 2) ops.push('×');
+        if (gameConfig.difficulty >= 3) ops.push('÷');
+
+        let op = ops[Math.floor(Math.random() * ops.length)];
+        let a, b, ans;
+
+        if (op === '+') {
+            let max = gameConfig.difficulty === 1 ? 20 : (gameConfig.difficulty === 2 ? 75 : 150);
+            a = Math.floor(Math.random() * max) + 5;
+            b = Math.floor(Math.random() * max) + 5;
+            ans = a + b;
+        } else if (op === '-') {
+            let max = gameConfig.difficulty === 1 ? 25 : (gameConfig.difficulty === 2 ? 80 : 150);
+            a = Math.floor(Math.random() * max) + 10;
+            b = Math.floor(Math.random() * max) + 1;
+            if (a < b) [a, b] = [b, a];
+            ans = a - b;
+        } else if (op === '×') {
+            let maxA = gameConfig.difficulty === 2 ? 10 : 15;
+            let maxB = gameConfig.difficulty === 2 ? 10 : 12;
+            a = Math.floor(Math.random() * maxA) + 2;
+            b = Math.floor(Math.random() * maxB) + 2;
+            ans = a * b;
+        } else if (op === '÷') {
+            let maxB = gameConfig.difficulty === 2 ? 9 : 12;
+            b = Math.floor(Math.random() * maxB) + 2;
+            let multiplier = Math.floor(Math.random() * maxB) + 2;
+            a = b * multiplier;
+            ans = multiplier;
+        }
+
+        let options = [ans];
+        while (options.length < 4) {
+            let offset = Math.floor(Math.random() * 10) - 5;
+            let fakeAns = ans + (offset === 0 ? 1 : offset);
+            if (fakeAns >= 0 && !options.includes(fakeAns)) {
+                options.push(fakeAns);
+            }
+        }
+        options.sort(() => Math.random() - 0.5);
+
+        return { text: `${a} ${op} ${b} = ?`, answer: ans, options: options };
+    }
+
+    function initPlayerRound(playerNum) {
+        if (gameState.isGameOver) return;
+        
+        // Jika mode online, Host meng-generate soal lalu mengirimkan ke Guest agar muncul di kedua perangkat
+        if (isOnlineMode && myPlayerRole === 1) {
+            gameState.q1 = generateQuestion();
+            gameState.q2 = generateQuestion();
+            if (conn && conn.open) {
+                conn.send({
+                    type: 'SYNC_QUESTION',
+                    q1: gameState.q1,
+                    q2: gameState.q2
+                });
+            }
+            displayIncomingQuestion(1, gameState.q1);
+            displayIncomingQuestion(2, gameState.q2);
+            startTimer(1);
+            startTimer(2);
+        } else if (!isOnlineMode) {
+            let q = generateQuestion();
+            if (playerNum === 1) {
+                gameState.q1 = q;
+                gameState.timeLeft1 = gameConfig.timeLimit;
+                document.getElementById('q-text-1').innerText = q.text;
+                renderAnswers(1, q);
+                startTimer(1);
+            } else {
+                gameState.q2 = q;
+                gameState.timeLeft2 = gameConfig.timeLimit;
+                document.getElementById('q-text-2').innerText = q.text;
+                renderAnswers(2, q);
+                startTimer(2);
+            }
+        }
+    }
+
+    function displayIncomingQuestion(playerNum, q) {
+        if (playerNum === 1) {
+            gameState.timeLeft1 = gameConfig.timeLimit;
+            document.getElementById('q-text-1').innerText = q.text;
+            renderAnswers(1, q);
+            startTimer(1);
+        } else {
+            gameState.timeLeft2 = gameConfig.timeLimit;
+            document.getElementById('q-text-2').innerText = q.text;
+            renderAnswers(2, q);
+            startTimer(2);
+        }
+    }
+
+    function renderAnswers(playerNum, q) {
+        let grid = document.getElementById(`grid-${playerNum}`);
+        grid.innerHTML = '';
+        q.options.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.className = 'side-answer-btn';
+            btn.innerText = opt;
+            btn.onclick = () => submitAnswer(playerNum, opt, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function startTimer(playerNum) {
+        if (playerNum === 1) {
+            clearInterval(gameState.timer1);
+            gameState.timer1 = setInterval(() => {
+                if (gameState.isGameOver) return;
+                gameState.timeLeft1--;
+                document.getElementById('t-1').innerText = gameState.timeLeft1 + 's';
+                document.getElementById('timer-bar-1').style.width = (gameState.timeLeft1 / gameConfig.timeLimit) * 100 + '%';
+                if (gameState.timeLeft1 <= 0) {
+                    clearInterval(gameState.timer1);
+                    handleTimeOut(1);
+                }
+            }, 1000);
+        } else {
+            clearInterval(gameState.timer2);
+            gameState.timer2 = setInterval(() => {
+                if (gameState.isGameOver) return;
+                gameState.timeLeft2--;
+                document.getElementById('t-2').innerText = gameState.timeLeft2 + 's';
+                document.getElementById('timer-bar-2').style.width = (gameState.timeLeft2 / gameConfig.timeLimit) * 100 + '%';
+                if (gameState.timeLeft2 <= 0) {
+                    clearInterval(gameState.timer2);
+                    handleTimeOut(2);
+                }
+            }, 1000);
+        }
+    }
+
+    function handleTimeOut(playerNum) {
+        if (gameState.isGameOver) return;
+        playSound('wrong');
+        if (playerNum === 1) {
+            gameState.p1Wrong++;
+            document.getElementById('w-1').innerText = gameState.p1Wrong;
+        } else {
+            gameState.p2Wrong++;
+            document.getElementById('w-2').innerText = gameState.p2Wrong;
+        }
+        updateRopeVisual();
+        sendStateSync();
+        
+        // Hanya Host yang memperbarui putaran soal baru di mode online
+        if (!isOnlineMode || myPlayerRole === 1) {
+            if (!gameState.isGameOver) initPlayerRound(playerNum);
+        }
+    }
+
+    function submitAnswer(playerNum, selectedOpt, btnElement) {
+        if (gameState.isGameOver) return;
+        if (playerNum === 1) clearInterval(gameState.timer1);
+        else clearInterval(gameState.timer2);
+
+        let correctAns = (playerNum === 1) ? gameState.q1.answer : gameState.q2.answer;
+        let isCorrect = (selectedOpt === correctAns);
+
+        let grid = document.getElementById(`grid-${playerNum}`);
+        grid.querySelectorAll('button').forEach(b => {
+            b.style.pointerEvents = 'none';
+            if (parseInt(b.innerText) === correctAns) b.classList.add('correct');
+        });
+
+        if (!isCorrect) {
+            btnElement.classList.add('wrong');
+            playSound('wrong');
+        } else {
+            playSound('correct');
+        }
+
+        triggerPullAnimation(playerNum, isCorrect);
+
+        if (playerNum === 1) {
+            if (isCorrect) {
+                gameState.p1Correct++;
+                gameState.p1Score += 10;
+                document.getElementById('c-1').innerText = gameState.p1Correct;
+                document.getElementById('hud-p1-score').innerText = gameState.p1Score;
+                gameState.ropePosition -= 5;
+            } else {
+                gameState.p1Wrong++;
+                document.getElementById('w-1').innerText = gameState.p1Wrong;
+            }
+        } else {
+            if (isCorrect) {
+                gameState.p2Correct++;
+                gameState.p2Score += 10;
+                document.getElementById('c-2').innerText = gameState.p2Correct;
+                document.getElementById('hud-p2-score').innerText = gameState.p2Score;
+                gameState.ropePosition += 5;
+            } else {
+                gameState.p2Wrong++;
+                document.getElementById('w-2').innerText = gameState.p2Wrong;
+            }
+        }
+
+        updateRopeVisual();
+        sendStateSync(playerNum, isCorrect);
+        checkGameEnd();
+
+        if (!gameState.isGameOver) {
+            if (!isOnlineMode || myPlayerRole === 1) {
+                setTimeout(() => initPlayerRound(playerNum), 600);
+            }
+        }
+    }
+
+    function triggerPullAnimation(playerNum, isCorrect) {
+        let ropeEl = document.getElementById('rope-element');
+        let charEl = document.getElementById(`char-p${playerNum}`);
+
+        ropeEl.classList.add('pulling');
+        charEl.classList.add('pulling-anim');
+
+        setTimeout(() => {
+            ropeEl.classList.remove('pulling');
+            charEl.classList.remove('pulling-anim');
+        }, 500);
+    }
+
+    function updateRopeVisual() {
+        if (gameState.ropePosition < 15) gameState.ropePosition = 15;
+        if (gameState.ropePosition > 85) gameState.ropePosition = 85;
+        document.getElementById('flag-marker').style.left = gameState.ropePosition + '%';
+    }
+
+    function checkGameEnd() {
+        if (gameState.ropePosition <= 20 || gameState.ropePosition >= 80) {
+            endGameByScore();
+        }
+    }
+
+    function endGameByScore() {
+        if (gameState.isGameOver) return;
+        gameState.isGameOver = true;
+        clearInterval(gameState.timer1);
+        clearInterval(gameState.timer2);
+
+        if (isOnlineMode && conn && conn.open) {
+            conn.send({ type: 'GAME_OVER' });
+        }
+
+        playSound('win');
+        
+        let winnerName = "";
+        let winnerNum = 1;
+        if (gameState.p1Score > gameState.p2Score) {
+            winnerName = gameConfig.p1Name;
+            winnerNum = 1;
+        } else if (gameState.p2Score > gameState.p1Score) {
+            winnerName = gameConfig.p2Name;
+            winnerNum = 2;
+        } else {
+            winnerName = "PERTANDINGAN SERI (DRAW)";
+        }
+
+        document.getElementById('winner-title').innerText = winnerName === "PERTANDINGAN SERI (DRAW)" ? "🎉 SERI! 🎉" : `🎉 PEMENANG: ${winnerName} 🎉`;
+
+        document.getElementById('res-p1-name').innerText = gameConfig.p1Name;
+        document.getElementById('res-p2-name').innerText = gameConfig.p2Name;
+        document.getElementById('res-p1-score').innerText = gameState.p1Score;
+        document.getElementById('res-p2-score').innerText = gameState.p2Score;
+
+        let totalQ = (gameState.p1Correct + gameState.p1Wrong + gameState.p2Correct + gameState.p2Wrong);
+        let totalCorrect = gameState.p1Correct + gameState.p2Correct;
+        let percentage = totalQ > 0 ? Math.round((totalCorrect / totalQ) * 100) : 0;
+
+        document.getElementById('res-total').innerText = totalQ;
+        document.getElementById('res-score').innerText = percentage + '%';
+
+        if (winnerName !== "PERTANDINGAN SERI (DRAW)") {
+            let winningScore = winnerNum === 1 ? gameState.p1Score : gameState.p2Score;
+            saveToLeaderboard(winnerName, winningScore, percentage);
+        }
+
+        showScreen('result-screen');
+    }
+
+    function saveToLeaderboard(name, score, pct) {
+        let lb = JSON.parse(localStorage.getItem('tarik_tambang_lb') || '[]');
+        lb.push({ name: name, score: score, pct: pct, date: new Date().toLocaleDateString('id-ID') });
+        lb.sort((a, b) => b.score - a.score);
+        if (lb.length > 10) lb = lb.slice(0, 10);
+        localStorage.setItem('tarik_tambang_lb', JSON.stringify(lb));
+    }
+
+    function loadLeaderboard() {
+        let lb = JSON.parse(localStorage.getItem('tarik_tambang_lb') || '[]');
+        let container = document.getElementById('leaderboard-list');
+        container.innerHTML = '';
+        if (lb.length === 0) {
+            container.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">Belum ada data permainan.</div>';
+            return;
+        }
+        lb.forEach((item, idx) => {
+            let div = document.createElement('div');
+            div.className = 'leaderboard-item';
+            div.innerHTML = `<span><b>#${idx + 1}</b> ${item.name}</span><span>Skor: ${item.score} (${item.pct}%)</span>`;
+            container.appendChild(div);
+        });
+    }
+
+    updateRopeVisual();
+</script>
+</body>
+</html>
